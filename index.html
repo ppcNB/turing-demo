@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chest X-ray Turing Test</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f6f8;
+      color: #333;
+    }
+
+    header {
+      background: #1f2937;
+      color: #fff;
+      padding: 20px 30px;
+    }
+
+    header h1 {
+      margin: 0 0 5px;
+      font-size: 24px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 20px auto 40px;
+      padding: 0 16px;
+    }
+
+    .intro-box {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .intro-box strong {
+      color: #111827;
+    }
+
+    .images-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .image-card {
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      padding: 10px 10px 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .image-card h2 {
+      font-size: 14px;
+      margin: 0 0 8px;
+      color: #111827;
+    }
+
+    .image-wrapper {
+      width: 100%;
+      padding-top: 75%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #e5e7eb;
+      margin-bottom: 8px;
+    }
+
+    .image-wrapper img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .options {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: 13px;
+    }
+
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .options input[type="radio"] {
+      cursor: pointer;
+    }
+
+    .controls {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      background: #2563eb;
+      color: #fff;
+      box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      background: #1e40af;
+      transform: translateY(0);
+      box-shadow: 0 2px 4px rgba(30, 64, 175, 0.4);
+    }
+
+    .result-box {
+      margin-top: 16px;
+      background: #ecfdf3;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      border: 1px solid #bbf7d0;
+      color: #065f46;
+      display: none;
+    }
+
+    .result-error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .result-box h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    details {
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    details summary {
+      cursor: pointer;
+    }
+
+    .details-list {
+      margin-top: 6px;
+      max-height: 260px;
+      overflow: auto;
+    }
+
+    .details-list table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 12px;
+    }
+
+    .details-list th,
+    .details-list td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 4px 6px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .details-list th {
+      background: #f9fafb;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      line-height: 18px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .tag-real {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .tag-fake {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 16px 16px;
+      }
+      .container {
+        padding: 0 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Chest X-ray Turing Test</h1>
+  <p>Please decide whether each chest X-ray is a real clinical image or a fake/synthetic one.</p>
+</header>
+
+<div class="container">
+  <div class="intro-box">
+    <p>
+      <strong>Instructions:</strong><br>
+      – 50 images from <code>real/</code> (ground truth: Real) and 50 from <code>fake/</code> (ground truth: Fake).<br>
+      – For each image, choose <strong>Real</strong> or <strong>Fake</strong>.<br>
+      – Click <strong>“Submit &amp; Calculate Score”</strong> to see total score and per-image details.
+    </p>
+    <ul>
+      <li>Total images, answered, unanswered</li>
+      <li>Number correct and overall accuracy</li>
+      <li>Per-image correctness table (expandable)</li>
+    </ul>
+  </div>
+
+  <div id="imagesContainer" class="images-grid"></div>
+
+  <div class="controls">
+    <button type="button" onclick="calculateScore()">Submit &amp; Calculate Score</button>
+    <span style="font-size: 13px; color: #6b7280;">
+      Note: This page does not store any data. Please screenshot or record results manually if needed.
+    </span>
+  </div>
+
+  <div id="resultBox" class="result-box"></div>
+</div>
+
+<script>
+  /***** CONFIGURATION *****
+   * Folder layout (under the same folder as this HTML):
+   *   real/
+   *   fake/
+   *
+   * Assumed base names:
+   *   real/real_01.xxx ... real_50.xxx
+   *   fake/fake_01.xxx ... fake_50.xxx
+   *
+   * Extension can be .png / .jpg / .jpeg (mixed).
+   ************************/
+
+  var NUM_REAL = 50;
+  var NUM_FAKE = 50;
+  var realFolder = "real";
+  var fakeFolder = "fake";
+  var realPrefix = "real_";
+  var fakePrefix = "fake_";
+
+  // Try these extensions in order for each image
+  var fileExtensions = [".png", ".jpg", ".jpeg", ".PNG", ".JPG", ".JPEG"];
+
+  function buildImages() {
+    var imgs = [];
+    var i;
+
+    // Real images
+    for (i = 1; i <= NUM_REAL; i++) {
+      var rIndex = String(i);
+      if (rIndex.length === 1) rIndex = "0" + rIndex; // 01, 02 ...
+      imgs.push({
+        base: realFolder + "/" + realPrefix + rIndex,
+        answer: "real"
+      });
+    }
+
+    // Fake images
+    for (i = 1; i <= NUM_FAKE; i++) {
+      var fIndex = String(i);
+      if (fIndex.length === 1) fIndex = "0" + fIndex;
+      imgs.push({
+        base: fakeFolder + "/" + fakePrefix + fIndex,
+        answer: "fake"
+      });
+    }
+
+    return imgs;
+  }
+
+  function shuffleArray(array) {
+    for (var i = array.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = array[i];
+      array[i] = array[j];
+      array[j] = tmp;
+    }
+  }
+
+  var images = buildImages();
+  shuffleArray(images);
+
+  // Load image with multiple possible extensions
+  function loadWithFallback(imgEl) {
+    var idx = 0;
+
+    function tryNext() {
+      if (idx >= fileExtensions.length) {
+        imgEl.onerror = null;
+        imgEl.alt = imgEl.alt + " (image file not found)";
+        imgEl.style.background = "#fee2e2";
+        return;
+      }
+      var ext = fileExtensions[idx];
+      idx++;
+      imgEl.src = imgEl.getAttribute("data-base") + ext;
+    }
+
+    imgEl.onerror = tryNext;
+    tryNext();
+  }
+
+  function renderImages() {
+    var container = document.getElementById("imagesContainer");
+    container.innerHTML = "";
+
+    if (!images || images.length === 0) {
+      container.innerHTML = "<p>No images configured.</p>";
+      return;
+    }
+
+    images.forEach(function(img, index) {
+      var displayId = index + 1; // 1..N
+
+      var card = document.createElement("div");
+      card.className = "image-card";
+
+      var title = document.createElement("h2");
+      title.textContent = "Image " + displayId;
+      card.appendChild(title);
+
+      var wrapper = document.createElement("div");
+      wrapper.className = "image-wrapper";
+
+      var imageEl = document.createElement("img");
+      imageEl.alt = "Chest X-ray " + displayId;
+      imageEl.setAttribute("data-base", img.base);
+      loadWithFallback(imageEl);
+      wrapper.appendChild(imageEl);
+      card.appendChild(wrapper);
+
+      var options = document.createElement("div");
+      options.className = "options";
+
+      var name = "q_" + index; // use index as question ID
+
+      var labelReal = document.createElement("label");
+      labelReal.innerHTML =
+        '<input type="radio" name="' + name + '" value="real"> <span>Real</span>';
+
+      var labelFake = document.createElement("label");
+      labelFake.innerHTML =
+        '<input type="radio" name="' + name + '" value="fake"> <span>Fake</span>';
+
+      options.appendChild(labelReal);
+      options.appendChild(labelFake);
+
+      card.appendChild(options);
+      container.appendChild(card);
+    });
+  }
+
+  function calculateScore() {
+    var total = images.length;
+    if (total === 0) {
+      alert("No images are configured.");
+      return;
+    }
+
+    var answered = 0;
+    var correct = 0;
+    var detailsRows = [];
+
+    images.forEach(function(img, index) {
+      var displayId = index + 1;
+      var name = "q_" + index;
+      var selected = document.querySelector('input[name="' + name + '"]:checked');
+      var correctAnswer = img.answer;
+
+      var userAnswer = null;
+      var isCorrect = false;
+
+      if (selected) {
+        userAnswer = selected.value;
+        answered++;
+        isCorrect = userAnswer === correctAnswer;
+        if (isCorrect) correct++;
+      }
+
+      var correctText = correctAnswer === "real" ? "Real" : "Fake";
+      var userText = userAnswer
+        ? (userAnswer === "real" ? "Real" : "Fake")
+        : "Not answered";
+
+      detailsRows.push({
+        id: displayId,
+        correctText: correctText,
+        userText: userText,
+        isCorrect: isCorrect,
+        answered: !!userAnswer,
+        answerRaw: correctAnswer
+      });
+    });
+
+    var unanswered = total - answered;
+    var accuracy = total > 0 ? ((correct / total) * 100).toFixed(1) : "0.0";
+
+    var resultBox = document.getElementById("resultBox");
+    resultBox.style.display = "block";
+    resultBox.className = "result-box" + (answered === 0 ? " result-error" : "");
+
+    var summaryHtml =
+      "<h3>Test Result</h3>" +
+      "<p>" +
+      "Total images: <strong>" + total + "</strong><br>" +
+      "Answered: <strong>" + answered + "</strong>, Unanswered: <strong>" + unanswered + "</strong><br>" +
+      "Correct: <strong>" + correct + "</strong>, Accuracy: <strong>" + accuracy + "%</strong>" +
+      "</p>";
+
+    var detailsHtml =
+      '<details>' +
+      '<summary>Show per-image details</summary>' +
+      '<div class="details-list">' +
+      '<table>' +
+      '<thead>' +
+      '<tr>' +
+      '<th>ID</th>' +
+      '<th>Ground truth</th>' +
+      "<th>Doctor's answer</th>" +
+      '<th>Result</th>' +
+      '</tr>' +
+      '</thead>' +
+      '<tbody>';
+
+    detailsRows.forEach(function(row) {
+      var correctTagClass = row.answerRaw === "real" ? "tag tag-real" : "tag tag-fake";
+      var userColorTag;
+      if (row.userText === "Real") userColorTag = "tag tag-real";
+      else if (row.userText === "Fake") userColorTag = "tag tag-fake";
+      else userColorTag = "tag";
+
+      var resultText;
+      if (!row.answered) resultText = "Not answered";
+      else if (row.isCorrect) resultText = "✔ Correct";
+      else resultText = "✘ Incorrect";
+
+      detailsHtml +=
+        "<tr>" +
+        "<td>" + row.id + "</td>" +
+        '<td><span class="' + correctTagClass + '">' + row.correctText + "</span></td>" +
+        '<td><span class="' + userColorTag + '">' + row.userText + "</span></td>" +
+        "<td>" + resultText + "</td>" +
+        "</tr>";
+    });
+
+    detailsHtml +=
+      "</tbody>" +
+      "</table>" +
+      "</div>" +
+      "</details>";
+
+    resultBox.innerHTML = summaryHtml + detailsHtml;
+  }
+
+  window.addEventListener("DOMContentLoaded", renderImages);
+</script>
+</body>
+</html>
